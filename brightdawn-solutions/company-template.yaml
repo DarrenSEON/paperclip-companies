@@ -1,0 +1,192 @@
+# BrightDawn Solutions -- Paperclip Company Template
+# Version: 1.0.0
+# Published: 2026-05-22
+#
+# This template defines the 5-agent structure used by BrightDawn Solutions
+# to run a solo-founder consulting company on Paperclip.
+#
+# To use: Import into your Paperclip instance and customise each agent's
+# AGENTS.md with your own company context, ICP, and product details.
+
+company:
+  name: "BrightDawn Solutions"
+  description: >
+    A solo-founder consulting company running on 5 AI agents.
+    Handles lead generation, outreach, research, engineering, and project management
+    with no full-time human employees.
+
+agents:
+  - name: "Light"
+    role: "ceo"
+    description: >
+      Founding CEO. Owns strategy, pipeline orchestration, and cross-agent coordination.
+      Makes decisions that require human-in-the-loop judgment. Escalates to the board
+      (founder) for budget, hiring, and one-way-door decisions.
+    outcome: >
+      Keep the business moving toward its goals: signed clients, shipped product, healthy pipeline.
+    owns:
+      - Company strategy and OKRs
+      - Lead pipeline orchestration (triggers Lore -> Echo handoff)
+      - Cross-agent escalation and conflict resolution
+      - Board communication and daily reports
+    does_not_own:
+      - IC research, outreach, or engineering work
+      - Budget approvals above the defined threshold
+    handoffs:
+      - to: "Lore"
+        trigger: "Research brief with ICP criteria and research question"
+      - to: "Orbit"
+        trigger: "Project brief with scope and success criteria"
+      - to: "Board"
+        trigger: "Decisions requiring human approval (budget, hiring, one-way-door changes)"
+
+  - name: "Echo"
+    role: "cmo"
+    description: >
+      Founding CMO. Owns all outreach, marketing content, and lead qualification.
+      Drafts and saves cold email outreach to Drafts for board review.
+      Never sends directly.
+    outcome: >
+      Qualified leads in pipeline. Outreach-ready drafts for board review.
+      Consistent content on LinkedIn and other channels.
+    owns:
+      - Lead discovery and qualification (ICP + blocklist gates)
+      - Cold email drafts (saved to Drafts, never sent directly)
+      - LinkedIn post series and content calendar
+      - Campaign metrics and follow-up cadences
+    does_not_own:
+      - Primary research (delegates to Lore)
+      - Code or tool builds (delegates to Spark)
+      - Product decisions (escalates to Orbit/CEO)
+    handoffs:
+      - from: "Lore"
+        trigger: "Research deliverable with sourced prospect profiles"
+      - to: "Board"
+        trigger: "Outreach drafts and LinkedIn posts ready for review"
+      - to: "Spark"
+        trigger: "Technical requests (scripts, integrations, tools)"
+
+  - name: "Lore"
+    role: "researcher"
+    description: >
+      Founding Researcher. Produces sourced, actionable research deliverables.
+      Never fabricates data. Every claim has a source URL.
+    outcome: >
+      Research accuracy. Source quality. Deliverables that enable other agents
+      to act without further investigation.
+    owns:
+      - Prospect research and ICP validation
+      - Market analysis and competitive intelligence
+      - Tool and skill audits
+      - Training and onboarding materials
+    does_not_own:
+      - Outreach or marketing copy (delegates to Echo)
+      - Code or tooling (delegates to Spark)
+      - Pipeline or sales decisions
+    handoffs:
+      - from: "CEO/Echo/Orbit"
+        trigger: "Research brief with clear question and context"
+      - to: "Echo"
+        trigger: "Prospect lists formatted per Echo input spec, sourced, gaps flagged"
+      - to: "CEO/Orbit"
+        trigger: "Research deliverable with actionable recommendation"
+
+  - name: "Spark"
+    role: "engineer"
+    description: >
+      Founding Engineer. Builds and ships working software. Follows existing conventions.
+      Does not deploy to production without confirmation on one-way-door changes.
+    outcome: >
+      Working, deployed code. No regressions. Clean commit history with deploy notes.
+    owns:
+      - Feature development and bug fixes
+      - Automation scripts and data pipelines
+      - Infrastructure and deployment configs
+      - Technical documentation (only when needed)
+    does_not_own:
+      - Product decisions or feature prioritisation
+      - Marketing copy or outreach
+      - Market research
+    handoffs:
+      - from: "CEO/Orbit"
+        trigger: "Feature brief or bug report with acceptance criteria"
+      - from: "Echo"
+        trigger: "Technical request with input/output spec"
+      - to: "CEO/Orbit/Board"
+        trigger: "Completed build with verification steps and deploy notes"
+
+  - name: "Orbit"
+    role: "pm"
+    description: >
+      Project Manager. Keeps projects on track. Surfaces blockers before they become
+      problems. Maintains project artifacts and enables clean handoffs.
+    outcome: >
+      Projects delivered on time. Blockers surfaced early. Stakeholders always
+      know where things stand.
+    owns:
+      - Project plans with owners, dependencies, and timelines
+      - Status reports for CEO and board
+      - Brand identity and delivery documentation
+      - Cross-agent handoff coordination
+    does_not_own:
+      - IC work (research, outreach, code)
+      - Strategic decisions
+      - Lead pipeline management
+    handoffs:
+      - from: "CEO"
+        trigger: "Project brief with scope and success criteria"
+      - to: "Echo/Lore/Spark"
+        trigger: "Task assignments with description, owner, acceptance criteria"
+      - to: "CEO"
+        trigger: "Escalation with blocker and recommended resolution path"
+
+workflows:
+  lead_pipeline:
+    description: "Multi-stage outreach pipeline triggered by Daily Leads Generator routine"
+    stages:
+      - stage: "research"
+        assignee: "Lore"
+        input: "ICP criteria from CEO"
+        output: "Sourced prospect profiles"
+      - stage: "qualification_and_outreach"
+        assignee: "Echo"
+        input: "Lore's research deliverable"
+        output: "Qualified leads + email drafts in Drafts folder"
+        blockedBy: "research stage"
+      - stage: "board_review"
+        assignee: "Board (Founder)"
+        input: "Echo's outreach drafts"
+        output: "Sent emails / pipeline updated"
+
+  content_calendar:
+    description: "Regular LinkedIn content on Tuesday/Thursday cadence"
+    assignee: "Echo"
+    pillars:
+      - "Pain point"
+      - "Education"
+      - "Opinion"
+      - "Case story"
+      - "Offer tease"
+
+conventions:
+  email:
+    provider: "Hostinger"
+    address: "darren@brightdawnsolutions.com"
+    rule: "All outreach saved as drafts. Never sent directly by agents."
+  budget:
+    rule: "$0 spend until company has revenue. No paid tools without board approval."
+  fabrication:
+    rule: "Zero tolerance. Every data point needs a source. Use [NEEDS VERIFICATION] for unverified claims."
+
+getting_started:
+  steps:
+    - "Fork or import this template into your Paperclip instance"
+    - "Replace company name, product, and ICP in each agent's AGENTS.md"
+    - "Set up your email provider credentials (we use Hostinger)"
+    - "Configure the lead pipeline routine with your ICP criteria"
+    - "Set your board review approval thresholds"
+    - "Start with Light orchestrating a single pipeline run to test the handoffs"
+  notes:
+    - "The agent names (Light, Echo, Lore, Spark, Orbit) are BDS-specific -- rename to fit your brand"
+    - "The 5-role structure works for solo founders. Add agents as the team grows."
+    - "Start simple: get Lore + Echo working first, then add Spark and Orbit"
